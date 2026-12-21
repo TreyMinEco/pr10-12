@@ -1,9 +1,14 @@
 import requests
 import pandas as pd
 
+# Клас для отримання та перевірки даних Світового банку
 class WorldBankData:
 
+    # Отримує дані для однієї країни за вибраний період
     def get_data(self, country, indicator, start_year, end_year):
+
+        if start_year > end_year:
+            raise ValueError("Некоректно вказаний період.")
 
         url = (
             f"https://api.worldbank.org/v2/country/{country}/indicator/"
@@ -29,6 +34,7 @@ class WorldBankData:
 
             rows = []
 
+            # Формує таблицю з отриманих даних API
             for item in result[1]:
                 if item["value"] is not None:
                     rows.append({
@@ -43,8 +49,13 @@ class WorldBankData:
             if data.empty:
                 return data
 
+            # Сортує дані за роками
             data = data.sort_values("Рік").reset_index(drop=True)
             return data
+
+        except requests.exceptions.Timeout:
+            print("Помилка: перевищено час очікування відповіді від API.")
+            return pd.DataFrame()
 
         except requests.exceptions.RequestException as error:
             print("Помилка підключення до API:", error)
@@ -54,8 +65,8 @@ class WorldBankData:
             print("Помилка обробки даних:", error)
             return pd.DataFrame()
 
+    # Отримує та об'єднує дані декількох країн
     def get_many_countries(self, countries, indicator, start_year, end_year):
-
         all_data = []
 
         for country in countries:
@@ -66,8 +77,8 @@ class WorldBankData:
 
         if len(all_data) == 0:
             return pd.DataFrame()
-
         return pd.concat(all_data, ignore_index=True)
 
+    # Перевіряє, чи містить таблиця дані
     def check_data(self, data):
         return not data.empty

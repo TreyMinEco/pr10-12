@@ -1,14 +1,16 @@
 from datetime import datetime
 
+# Формує HTML-звіт із результатами аналізу
 def make_report(data, result, change, indicator_name, country_name):
-
+    # Перевіряє можливість розрахунку зміни показника
     if change is None:
         change_text = "Неможливо розрахувати"
     else:
         change_text = f"{change:.2f}%"
-
+    # Перетворює таблицю даних у HTML-формат
     table = data.to_html(index=False, border=1)
 
+    # Створює HTML-документ зі статистичними результатами
     report = f"""
     <!DOCTYPE html>
     <html lang="uk">
@@ -59,5 +61,5 @@ def make_report(data, result, change, indicator_name, country_name):
     </body>
     </html>
     """
-
+    # Повертає звіт у кодуванні UTF-8
     return report.encode("utf-8")
